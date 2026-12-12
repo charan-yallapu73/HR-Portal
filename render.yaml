@@ -3,7 +3,6 @@ databases:
     plan: starter
     region: oregon
     databaseName: hr_portal
-    databaseUser: postgres
     postgresMajorVersion: "16"
 
 services:
