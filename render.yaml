@@ -1,13 +1,12 @@
 services:
   # PostgreSQL Database
-  - type: pserv
+  - type: postgres
     name: hr-portal-db
     plan: starter
     region: oregon
-    postgresMajorVersion: 16
-    disk:
-      name: hr-portal-db-disk
-      sizeGB: 10
+    databaseName: hr_portal
+    databaseUser: postgres
+    postgresMajorVersion: "16"
 
   # Backend API
   - type: web
@@ -15,7 +14,7 @@ services:
     runtime: docker
     plan: starter
     region: oregon
-    repo: https://github.com/YOUR_USERNAME/hr-portal
+    repo: https://github.com/charan-yallapu73/HR-Portal
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     envVars:
@@ -38,7 +37,6 @@ services:
           name: hr-portal-frontend
           type: web
           property: host
-          envVarPrefix: FRONTEND
     healthCheckPath: /health
     autoDeploy: true
 
@@ -48,13 +46,15 @@ services:
     runtime: docker
     plan: starter
     region: oregon
-    repo: https://github.com/YOUR_USERNAME/hr-portal
+    repo: https://github.com/charan-yallapu73/HR-Portal
     dockerfilePath: ./frontend/Dockerfile
     dockerContext: ./frontend
     envVars:
       - key: NEXT_PUBLIC_API_URL
-        value: https://hr-portal-backend.onrender.com/api
-      - key: NODE_ENV
-        value: production
+        fromService:
+          name: hr-portal-backend
+          type: web
+          property: host
+          envVarPrefix: BACKEND
     healthCheckPath: /
     autoDeploy: true
